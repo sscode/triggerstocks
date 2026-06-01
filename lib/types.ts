@@ -40,6 +40,7 @@ export type ResearchNote = {
   id: string;
   ticker: string;
   focus: string;
+  markdown?: string;
   verdict: string;
   bullCase: string[];
   bearCase: string[];
@@ -54,4 +55,8 @@ export type ProgressEvent = {
   step: string;
   detail: string;
   percent: number;
+  status?: "queued" | "running" | "waiting" | "success" | "error" | "skipped";
+  primitive?: string;
+  dimension?: ResearchDimensionId;
+  timestamp?: string;
 };

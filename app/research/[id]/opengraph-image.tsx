@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { createResearchPlan } from "@/lib/dimensions";
 import { synthesizeSeededNote } from "@/lib/demo-data";
 import { getNote } from "@/lib/note-store";
+import { normalizeResearchNoteForDisplay } from "@/lib/research-note-format";
 
 export const runtime = "nodejs";
 export const alt = "Trigger.dev stock research note";
@@ -13,8 +14,10 @@ export const contentType = "image/png";
 
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const ticker = id.split("-")[1]?.toUpperCase() || "NVDA";
-  const note = (await getNote(id)) ?? synthesizeSeededNote(createResearchPlan(ticker, "margin compression"));
+  const ticker = id.split("-")[1]?.toUpperCase() || "TICKER";
+  const note = normalizeResearchNoteForDisplay(
+    (await getNote(id)) ?? synthesizeSeededNote(createResearchPlan(ticker, "quality of earnings"))
+  );
 
   return new ImageResponse(
     (
@@ -46,7 +49,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 24 }}>
           <span>Human-gated parallel SEC filing workflow</span>
-          <span>Not financial advice</span>
+          <span>Durable execution demo</span>
         </div>
       </div>
     ),

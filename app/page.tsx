@@ -56,8 +56,8 @@ export default function Home() {
             <div className="grid grid-cols-[7.5rem_1fr] gap-3 border-t border-[var(--line)] pt-3">
               <span className="font-bold">Mode</span>
               <span className="text-[var(--muted)]">
-                Runs live with keys, falls back to a seeded NVDA demo for README
-                and video capture
+                Runs live with keys; without them, falls back to seeded local data for README and video capture.
+                This is a developer demo for durable execution patterns, not financial advice.
               </span>
             </div>
             <a

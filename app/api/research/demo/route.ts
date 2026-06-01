@@ -14,8 +14,8 @@ export async function GET(request: NextRequest) {
   });
   if (limited) return limited;
 
-  const ticker = request.nextUrl.searchParams.get("ticker") ?? "NVDA";
-  const focus = request.nextUrl.searchParams.get("focus") ?? "margin compression";
+  const ticker = request.nextUrl.searchParams.get("ticker") ?? "TICKER";
+  const focus = request.nextUrl.searchParams.get("focus") ?? "quality of earnings";
   const plan = createResearchPlan(ticker, focus);
 
   const encoder = new TextEncoder();

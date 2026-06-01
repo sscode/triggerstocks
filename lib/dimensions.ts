@@ -65,7 +65,7 @@ export function normalizeTicker(ticker: string) {
 }
 
 export function createResearchPlan(ticker: string, focus = "quality of earnings") {
-  const normalized = normalizeTicker(ticker) || "NVDA";
+  const normalized = normalizeTicker(ticker) || "TICKER";
   const lowerFocus = focus.toLowerCase();
   const requested = Object.entries(focusMap).find(([term]) => lowerFocus.includes(term))?.[1];
   const prioritizedIds = requested ?? ["fundamentals", "earnings", "risk-factors", "mda", "valuation"];

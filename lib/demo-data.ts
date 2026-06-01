@@ -120,7 +120,7 @@ export function synthesizeSeededNote(plan: ResearchPlan): ResearchNote {
     whatWouldChangeMyMind: [
       "Material deterioration in data center backlog commentary or supply visibility.",
       "Risk-factor language that shifts from potential export-control exposure to quantified lost demand.",
-      "Evidence that custom silicon is taking workloads where Nvidia previously had no meaningful substitute.",
+      "Evidence that custom silicon is taking workloads where the company previously had no meaningful substitute.",
     ],
     riskFactorDiff:
       "Item 1A appears to have moved from broad semiconductor cyclicality toward specific AI-era risks: export restrictions, advanced packaging capacity, customer concentration, and competition from internally developed accelerators. That is the most useful screenshot for the README because it shows the agent doing work a normal dashboard would not surface.",

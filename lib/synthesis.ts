@@ -2,6 +2,7 @@ import { anthropic } from "@ai-sdk/anthropic";
 import { streamText } from "ai";
 import type { DimensionFinding, ResearchNote, ResearchPlan } from "@/lib/types";
 import { synthesizeSeededNote } from "@/lib/demo-data";
+import { parseGeneratedResearchNote } from "@/lib/research-note-format";
 
 export function createNoteFromFindings(plan: ResearchPlan, findings: DimensionFinding[]): ResearchNote {
   const riskFinding = findings.find((finding) => finding.dimension === "risk-factors");
@@ -64,10 +65,7 @@ export async function streamSynthesisText(
     await write(chunk);
   }
 
-  return {
-    ...createNoteFromFindings(plan, findings),
-    verdict: fullText.slice(0, 500),
-  };
+  return parseGeneratedResearchNote(fullText, createNoteFromFindings(plan, findings));
 }
 
 export function renderResearchNote(note: ResearchNote) {
