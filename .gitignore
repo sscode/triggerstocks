@@ -3,6 +3,7 @@
 .env*.local
 .next
 .trigger
+.context
 .data
 node_modules
 dist
