@@ -34,25 +34,25 @@ The distinctive output is the year-over-year Item 1A risk-factor diff. That is t
 
 ```mermaid
 flowchart LR
-  UI[Next.js UI] --> Start[/api/research/start]
-  Start --> Token[wait.createToken]
-  Start --> Parent[stock-research.run task]
-  UI --> Approve[Complete wait token]
+  UI["Next.js UI"] --> Start["POST /api/research/start"]
+  Start --> Token["wait.createToken"]
+  Start --> Parent["stock-research.run task"]
+  UI --> Approve["Complete wait token"]
   Approve --> Parent
-  Parent --> Batch[batchTriggerAndWait]
-  Batch --> F1[Fundamentals task]
-  Batch --> F2[Earnings task]
-  Batch --> F3[Item 1A diff task]
-  Batch --> F4[MD&A task]
-  Batch --> F5[Valuation task]
+  Parent --> Batch["batchTriggerAndWait"]
+  Batch --> F1["Fundamentals task"]
+  Batch --> F2["Earnings task"]
+  Batch --> F3["Item 1A diff task"]
+  Batch --> F4["MD&A task"]
+  Batch --> F5["Valuation task"]
   F1 --> Parent
   F2 --> Parent
   F3 --> Parent
   F4 --> Parent
   F5 --> Parent
-  Parent --> Stream[research-note stream]
+  Parent --> Stream["research-note stream"]
   Stream --> UI
-  Parent --> Note[Shareable note URL]
+  Parent --> Note["Shareable note URL"]
 ```
 
 ## Local setup

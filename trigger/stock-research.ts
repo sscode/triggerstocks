@@ -27,8 +27,12 @@ type RunApprovedResearchOptions = {
   source: "ui" | "schedule";
 };
 
+// Child worker task: one durable research lane per dimension, such as fundamentals,
+// earnings, or the Item 1A risk-factor diff highlighted in the video.
 export const dimensionResearchTask = task({
   id: "stock-research.dimension",
+  // External data calls are the unreliable/costly part of the workflow, so this
+  // task owns retries and queue pressure instead of hiding them in the UI.
   retry: {
     maxAttempts: 3,
     factor: 2,
@@ -54,6 +58,8 @@ export const dimensionResearchTask = task({
       queue: "financialdatasets",
     });
 
+    // Metadata is the observability layer: the Trigger.dev run and UI can show
+    // which research lane is active instead of treating the agent as a black box.
     metadata
       .set("ticker", payload.ticker)
       .set("focus", payload.focus)
@@ -80,6 +86,8 @@ export const dimensionResearchTask = task({
     }
 
     try {
+      // Durable sleep for provider pacing. If the worker restarts, Trigger.dev
+      // resumes the workflow instead of losing this rate-limit checkpoint.
       logger.info("Dimension rate-limit delay started", {
         ticker: payload.ticker,
         dimensionId: payload.dimension.id,
@@ -125,6 +133,8 @@ export const dimensionResearchTask = task({
   },
 });
 
+// Parent orchestrator task: this is the main user-triggered workflow to show on
+// camera. It plans, waits for approval, fans out child work, and persists the note.
 export const stockResearchTask = task({
   id: "stock-research.run",
   retry: {
@@ -158,6 +168,8 @@ export const stockResearchTask = task({
       .set("progress", 0.12)
       .set("dimensions", dimensions.map((dimension) => dimension.label));
 
+    // This stream event makes the human approval gate visible in the app, which
+    // maps directly to the script's "production agents need approval" point.
     await progressStream.append({
       step: "Plan ready",
       detail: "Waiting for human approval before calling external data APIs.",
@@ -174,6 +186,8 @@ export const stockResearchTask = task({
       timeout: "30m",
     });
 
+    // The API route creates the token with wait.createToken(); this task waits
+    // durably here until the UI approves or rejects the plan.
     const approval = await wait
       .forToken<{ status: "approved" | "rejected"; reviewer?: string }>(payload.approvalTokenId)
       .unwrap();
@@ -209,6 +223,8 @@ export const stockResearchTask = task({
   },
 });
 
+// Scheduled task: same research engine, but started by cron instead of the UI.
+// This is the proof point that the demo can become recurring automation.
 export const scheduledWatchlistResearchTask = schedules.task({
   id: "stock-research.watchlist-nightly",
   cron: {
@@ -275,6 +291,8 @@ export const scheduledWatchlistResearchTask = schedules.task({
       });
 
       if (index < tickers.length - 1) {
+        // Pace scheduled watchlist runs so recurring automation does not create
+        // a burst of expensive provider calls.
         await wait.for({ seconds: 5 });
       }
     }
@@ -291,6 +309,8 @@ export const scheduledWatchlistResearchTask = schedules.task({
   },
 });
 
+// Shared execution path after approval. Both the UI flow and scheduled flow use
+// this, which keeps the demo honest: the button click and cron job run the same logic.
 async function runApprovedResearch(plan: ResearchPlan, options: RunApprovedResearchOptions) {
   const startedAt = Date.now();
   logger.info("Approved research started", {
@@ -321,6 +341,8 @@ async function runApprovedResearch(plan: ResearchPlan, options: RunApprovedResea
 
   const batchItems = await Promise.all(
     plan.dimensions.map(async (dimension, index) => {
+      // Idempotency keys protect the expensive unit of work: one ticker, focus,
+      // source, and research dimension should not become duplicate paid calls.
       const idempotencyKey = await idempotencyKeys.create(
         `${options.source}:${plan.ticker}:${plan.focus}:${dimension.id}`,
         { scope: "run" }
@@ -356,6 +378,8 @@ async function runApprovedResearch(plan: ResearchPlan, options: RunApprovedResea
     batchSize: batchItems.length,
   });
 
+  // The core fan-out primitive: launch independent research lanes in parallel,
+  // then resume synthesis only after the child task results are materialized.
   const runs = await dimensionResearchTask.batchTriggerAndWait(batchItems);
 
   logger.info("Dimension batch completed", {
@@ -436,6 +460,8 @@ async function runApprovedResearch(plan: ResearchPlan, options: RunApprovedResea
     chunkCount += 1;
     streamedCharacterCount += chunk.length;
     if (options.stream) {
+      // Separate stream for token-by-token synthesis, so the UI can show the
+      // final note forming while the Trigger.dev run is still active.
       await researchNoteStream.append(chunk);
     }
   });
